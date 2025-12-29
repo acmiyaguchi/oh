@@ -14,10 +14,15 @@ module elink (/*AUTOARG*/
    );   
    parameter AW          = 32;       //native address width
    parameter DW          = 32;       //native data width
-   parameter PW          = 104;      //packet width   
+   parameter PW          = 104;      //packet width
    parameter ID          = 12'h810;  //epiphany ID for elink (ie addr[31:20])
    parameter ETYPE       = 1;
    parameter TARGET      = "XILINX";
+   // BRAM optimization parameters (defaults preserve current behavior)
+   parameter INCLUDE_MMU    = 1;     //include MMU (0=stub for BRAM savings)
+   parameter RXFIFO_DEPTH   = 32;    //RX FIFO depth
+   parameter TXFIFO_DEPTH   = 32;    //TX FIFO depth
+   parameter CFGFIFO_DEPTH  = 32;    //config FIFO depth
    
    /****************************/
    /*MAIN CLOCK AND RESET      */
@@ -147,7 +152,8 @@ module elink (/*AUTOARG*/
                        );
    */
    
-   erx #(.ID(ID), .ETYPE(ETYPE), .TARGET(TARGET))
+   erx #(.ID(ID), .ETYPE(ETYPE), .TARGET(TARGET),
+         .INCLUDE_MMU(INCLUDE_MMU), .FIFO_DEPTH(RXFIFO_DEPTH))
    erx(.rx_active			(elink_active),
 	   /*AUTOINST*/
 	   // Outputs
@@ -194,7 +200,8 @@ module elink (/*AUTOARG*/
                        );
    */
 
-   etx #(.ID(ID), .ETYPE(ETYPE), .TARGET(TARGET))
+   etx #(.ID(ID), .ETYPE(ETYPE), .TARGET(TARGET),
+         .INCLUDE_MMU(INCLUDE_MMU), .FIFO_DEPTH(TXFIFO_DEPTH))
    etx(
 	   /*AUTOINST*/
 	   // Outputs
@@ -234,7 +241,7 @@ module elink (/*AUTOARG*/
    /***********************************************************/
    /*TX-->RX REGISTER INTERFACE CONNECTION                    */
    /***********************************************************/
-   oh_fifo_cdc #(.DW(104), .DEPTH(32), .TARGET(TARGET))
+   oh_fifo_cdc #(.DW(104), .DEPTH(CFGFIFO_DEPTH), .TARGET(TARGET))
    ecfg_cdc (.nreset   	(erx_nreset),
 		      // Outputs
 		      .wait_out		(etx_cfg_wait),	

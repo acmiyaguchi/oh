@@ -14,6 +14,7 @@ module erx_core (/*AUTOARG*/
    parameter RFAW    = 6;
    parameter ID      = 12'h999;
    parameter TARGET  = "GENERIC";
+   parameter INCLUDE_MMU = 1;      // Include MMU (0=stub for BRAM savings)
 
    //clock and reset
    input		nreset;  //synced to clk
@@ -138,29 +139,44 @@ module erx_core (/*AUTOARG*/
    /*ELINK MEMORY MANAGEMENT UNIT                              */
    /************************************************************/
    /*emmu AUTO_TEMPLATE (.reg_access	       (mmu_access),
-		         .reg_packet	       (erx_cfg_packet[PW-1:0]), 
-                         .emesh_\(.*\)_out     (emmu_\1[]),   
-                         .emesh_\(.*\)_in      (emesh_remap_\1[]),   
+		         .reg_packet	       (erx_cfg_packet[PW-1:0]),
+                         .emesh_\(.*\)_out     (emmu_\1[]),
+                         .emesh_\(.*\)_in      (emesh_remap_\1[]),
                          .mmu_en	       (mmu_enable),
                          .\(.*\)_clk           (clk),
                          );
    */
 
-   emmu erx_mmu (.emesh_wait_in		(1'b0),
-		 .reg_rdata		(),
-		 /*AUTOINST*/
-		 // Outputs
-		 .emesh_access_out	(emmu_access),		 // Templated
-		 .emesh_packet_out	(emmu_packet[PW-1:0]),	 // Templated
-		 // Inputs
-		 .nreset		(nreset),
-		 .mmu_en		(mmu_enable),		 // Templated
-		 .wr_clk		(clk),			 // Templated
-		 .reg_access		(mmu_access),		 // Templated
-		 .reg_packet		(erx_cfg_packet[PW-1:0]), // Templated
-		 .rd_clk		(clk),			 // Templated
-		 .emesh_access_in	(emesh_remap_access),	 // Templated
-		 .emesh_packet_in	(emesh_remap_packet[PW-1:0])); // Templated
+   generate
+      if (INCLUDE_MMU) begin : gen_mmu
+         emmu erx_mmu (.emesh_wait_in		(1'b0),
+		       .reg_rdata		(),
+		       /*AUTOINST*/
+		       // Outputs
+		       .emesh_access_out	(emmu_access),		 // Templated
+		       .emesh_packet_out	(emmu_packet[PW-1:0]),	 // Templated
+		       // Inputs
+		       .nreset			(nreset),
+		       .mmu_en			(mmu_enable),		 // Templated
+		       .wr_clk			(clk),			 // Templated
+		       .reg_access		(mmu_access),		 // Templated
+		       .reg_packet		(erx_cfg_packet[PW-1:0]), // Templated
+		       .rd_clk			(clk),			 // Templated
+		       .emesh_access_in		(emesh_remap_access),	 // Templated
+		       .emesh_packet_in		(emesh_remap_packet[PW-1:0])); // Templated
+      end else begin : gen_mmu_stub
+         // Registered passthrough (1-cycle delay to match MMU pipeline)
+         reg emmu_access_reg;
+         reg [PW-1:0] emmu_packet_reg;
+         always @(posedge clk or negedge nreset)
+            if (!nreset) emmu_access_reg <= 1'b0;
+            else emmu_access_reg <= emesh_remap_access;
+         always @(posedge clk)
+            emmu_packet_reg <= emesh_remap_packet;
+         assign emmu_access = emmu_access_reg;
+         assign emmu_packet = emmu_packet_reg;
+      end
+   endgenerate
    
    /************************************************************/
    /*EMAILBOX                                                  */

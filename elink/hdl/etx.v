@@ -15,7 +15,9 @@ module etx(/*AUTOARG*/
    parameter RFAW        = 6;
    parameter ID          = 12'h000;
    parameter ETYPE       = 0;
-   parameter TARGET  = "GENERIC";
+   parameter TARGET      = "GENERIC";
+   parameter INCLUDE_MMU = 1;         //include MMU (0=stub for BRAM savings)
+   parameter FIFO_DEPTH  = 32;        //FIFO depth
 
    //Reset and clocks
    input 	  sys_clk;                      // clock for fifos      
@@ -107,7 +109,7 @@ module etx(/*AUTOARG*/
    /************************************************************/
    /*FIFOs                                                     */
    /************************************************************/
-   etx_fifo #(.TARGET(TARGET))
+   etx_fifo #(.TARGET(TARGET), .FIFO_DEPTH(FIFO_DEPTH))
    etx_fifo (/*AUTOINST*/
 		      // Outputs
 		      .txrd_wait	(txrd_wait),
@@ -152,7 +154,8 @@ module etx(/*AUTOARG*/
     );
     */
    
-   defparam etx_core.ID=ID;   
+   defparam etx_core.ID=ID;
+   defparam etx_core.INCLUDE_MMU=INCLUDE_MMU;
    etx_core etx_core (.clk		(tx_lclk_div4),
 		      .nreset		(etx_nreset),
 		      /*AUTOINST*/

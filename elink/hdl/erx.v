@@ -18,6 +18,8 @@ module erx (/*AUTOARG*/
    parameter IOSTD_ELINK = "LVDS_25";
    parameter ETYPE       = 1;
    parameter TARGET      = "GENERIC";
+   parameter INCLUDE_MMU = 1;         //include MMU (0=stub for BRAM savings)
+   parameter FIFO_DEPTH  = 32;        //FIFO depth
 
    //Synched resets, clock
    input          soft_reset;                   // sw driven reset
@@ -148,7 +150,7 @@ module erx (/*AUTOARG*/
     );
     */
 
-   erx_core #(.TARGET(TARGET), .ID(ID))
+   erx_core #(.TARGET(TARGET), .ID(ID), .INCLUDE_MMU(INCLUDE_MMU))
    erx_core ( .clk		(rx_lclk_div4),
 		       .nreset           (erx_nreset),
 		      /*AUTOINST*/
@@ -178,7 +180,7 @@ module erx (/*AUTOARG*/
    /************************************************************/
    /*FIFOs                                                     */
    /************************************************************/      
-   erx_fifo #(.TARGET(TARGET))
+   erx_fifo #(.TARGET(TARGET), .FIFO_DEPTH(FIFO_DEPTH))
    erx_fifo   (
 		/*AUTOINST*/
 			// Outputs
