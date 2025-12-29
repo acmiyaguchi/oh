@@ -252,8 +252,8 @@ module etx_clocks (/*AUTOARG*/
 	   // CCLK
 	   //###########################
 	   
-	   //CCLK bufio
-	   BUFIO bufio_cclk(.O(cclk_bufio), .I(cclk_mmcm));
+	   //CCLK buffer (BUFG for OpenXC7 - BUFIO uses uncharacterized CLK_PERF routes)
+	   BUFG bufg_cclk(.O(cclk_bufio), .I(cclk_mmcm));
 	   
 	   //CCLK oddr 
 	   if(PLATFORM=="ULTRASCALE")

@@ -302,9 +302,10 @@ module erx_io (/*AUTOARG*/
    
    //###################################
    //#RX CLOCK for IDDR
-   //###################################      
-   wire rx_lclk_iddr;   
-   BUFIO i_bufio0 (.I(rx_clkin), .O(rx_lclk_iddr));//for iddr
+   //###################################
+   wire rx_lclk_iddr;
+   // BUFG for OpenXC7 - BUFIO regional routing not supported in nextpnr-xilinx
+   BUFG i_bufg_rxclk (.I(rx_clkin), .O(rx_lclk_iddr));//for iddr
       
    //###################################
    //#IDELAY CIRCUIT
