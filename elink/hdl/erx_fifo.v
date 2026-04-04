@@ -13,6 +13,7 @@ module erx_fifo (/*AUTOARG*/
    parameter PW      = 104;
    parameter RFAW    = 6;
    parameter TARGET  = "GENERIC";
+   parameter FIFO_DEPTH = 32;       // FIFO depth (parameterizable for BRAM savings)
 
    //reset & clocks
    input 	   sys_clk;
@@ -77,7 +78,7 @@ module erx_fifo (/*AUTOARG*/
 
       
    //Read request fifo (from Epiphany)
-   oh_fifo_cdc #(.DW(104), .DEPTH(32), .TARGET(TARGET))
+   oh_fifo_cdc #(.DW(104), .DEPTH(FIFO_DEPTH), .TARGET(TARGET))
    rxrd_fifo   (
 		/*AUTOINST*/
 		// Outputs
@@ -95,7 +96,7 @@ module erx_fifo (/*AUTOARG*/
  
 
    //Write fifo (from Epiphany)
-   oh_fifo_cdc #(.DW(104), .DEPTH(32), .TARGET(TARGET))
+   oh_fifo_cdc #(.DW(104), .DEPTH(FIFO_DEPTH), .TARGET(TARGET))
    rxwr_fifo(
 	     /*AUTOINST*/
 	     // Outputs
@@ -112,7 +113,7 @@ module erx_fifo (/*AUTOARG*/
    
  
    //Read response fifo (for host)
-   oh_fifo_cdc #(.DW(104), .DEPTH(32), .TARGET(TARGET))
+   oh_fifo_cdc #(.DW(104), .DEPTH(FIFO_DEPTH), .TARGET(TARGET))
    rxrr_fifo(
 	     /*AUTOINST*/
 	     // Outputs

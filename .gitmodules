@@ -1,0 +1,3 @@
+[submodule "vendor/fpga/parallella-fpga"]
+	path = vendor/fpga/parallella-fpga
+	url = https://github.com/parallella/parallella-fpga

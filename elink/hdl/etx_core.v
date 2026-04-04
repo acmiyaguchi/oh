@@ -12,6 +12,7 @@ module etx_core(/*AUTOARG*/
    parameter PW      = 104;
    parameter RFAW    = 6;
    parameter ID      = 12'h999;
+   parameter INCLUDE_MMU = 1;      // Include MMU (0=stub for BRAM savings)
    
    //Clocks,reset,config
    input           nreset;
@@ -130,9 +131,9 @@ module etx_core(/*AUTOARG*/
    //##################################################################
    //# TABLE LOOKUP ADDRESS TRANSLATION
    //##################################################################
-  
+
    /*emmu  AUTO_TEMPLATE (.reg_access	       (cfg_mmu_access),
-		          .reg_packet	       (etx_packet[PW-1:0]),	
+		          .reg_packet	       (etx_packet[PW-1:0]),
                           .emesh_\(.*\)_in     (etx_remap_\1[]),
                           .emesh_\(.*\)_out    (emmu_\1[]),
                           .mmu_en	       (mmu_enable),
@@ -141,21 +142,36 @@ module etx_core(/*AUTOARG*/
                          );
    */
 
-   emmu etx_mmu (.reg_rdata		(), // not used (no readback from MMU)
-	    /*AUTOINST*/
-		 // Outputs
-		 .emesh_access_out	(emmu_access),		 // Templated
-		 .emesh_packet_out	(emmu_packet[PW-1:0]),	 // Templated
-		 // Inputs
-		 .wr_clk		(clk),			 // Templated
-		 .rd_clk		(clk),			 // Templated
-		 .nreset		(nreset),
-		 .mmu_en		(mmu_enable),		 // Templated
-		 .reg_access		(cfg_mmu_access),	 // Templated
-		 .reg_packet		(etx_packet[PW-1:0]),	 // Templated
-		 .emesh_access_in	(etx_remap_access),	 // Templated
-		 .emesh_packet_in	(etx_remap_packet[PW-1:0]), // Templated
-		 .emesh_wait_in		(etx_wait));		 // Templated
+   generate
+      if (INCLUDE_MMU) begin : gen_mmu
+         emmu etx_mmu (.reg_rdata		(), // not used (no readback from MMU)
+	              /*AUTOINST*/
+		       // Outputs
+		       .emesh_access_out	(emmu_access),		 // Templated
+		       .emesh_packet_out	(emmu_packet[PW-1:0]),	 // Templated
+		       // Inputs
+		       .wr_clk			(clk),			 // Templated
+		       .rd_clk			(clk),			 // Templated
+		       .nreset			(nreset),
+		       .mmu_en			(mmu_enable),		 // Templated
+		       .reg_access		(cfg_mmu_access),	 // Templated
+		       .reg_packet		(etx_packet[PW-1:0]),	 // Templated
+		       .emesh_access_in		(etx_remap_access),	 // Templated
+		       .emesh_packet_in		(etx_remap_packet[PW-1:0]), // Templated
+		       .emesh_wait_in		(etx_wait));		 // Templated
+      end else begin : gen_mmu_stub
+         // Registered passthrough (1-cycle delay to match MMU pipeline)
+         reg emmu_access_reg;
+         reg [PW-1:0] emmu_packet_reg;
+         always @(posedge clk or negedge nreset)
+            if (!nreset) emmu_access_reg <= 1'b0;
+            else emmu_access_reg <= etx_remap_access;
+         always @(posedge clk)
+            emmu_packet_reg <= etx_remap_packet;
+         assign emmu_access = emmu_access_reg;
+         assign emmu_packet = emmu_packet_reg;
+      end
+   endgenerate
    
    //##################################################################
    //# ELINK PROTOCOL CONVERTER (104 bit-->64 bits)

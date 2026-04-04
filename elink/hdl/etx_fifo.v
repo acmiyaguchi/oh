@@ -15,6 +15,7 @@ module etx_fifo(/*AUTOARG*/
    parameter RFAW    = 6;
    parameter ID      = 12'h000;
    parameter TARGET  = "GENERIC";
+   parameter FIFO_DEPTH = 32;       // FIFO depth (parameterizable for BRAM savings)
    
    //Clocks,reset,config
    input          sys_nreset;
@@ -78,7 +79,7 @@ module etx_fifo(/*AUTOARG*/
     */
 
    //Write fifo (from slave)
-   oh_fifo_cdc #(.DW(104), .DEPTH(32), .TARGET(TARGET))
+   oh_fifo_cdc #(.DW(104), .DEPTH(FIFO_DEPTH), .TARGET(TARGET))
    txwr_fifo(
 			                  /*AUTOINST*/
 					      // Outputs
@@ -94,7 +95,7 @@ module etx_fifo(/*AUTOARG*/
 					      .wait_in		(txwr_fifo_wait)); // Templated
    
    //Read request fifo (from slave)
-   oh_fifo_cdc  #(.DW(104), .DEPTH(32), .TARGET(TARGET))
+   oh_fifo_cdc  #(.DW(104), .DEPTH(FIFO_DEPTH), .TARGET(TARGET))
    txrd_fifo(
 				             /*AUTOINST*/
 					       // Outputs
@@ -112,7 +113,7 @@ module etx_fifo(/*AUTOARG*/
 
   
    //Read response fifo (from master)
-   oh_fifo_cdc  #(.DW(104), .DEPTH(32), .TARGET(TARGET))
+   oh_fifo_cdc  #(.DW(104), .DEPTH(FIFO_DEPTH), .TARGET(TARGET))
    txrr_fifo(
 					    
 					     /*AUTOINST*/

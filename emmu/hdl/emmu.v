@@ -121,7 +121,7 @@ module emmu (/*AUTOARG*/
    //# LOOKUP TABLE
    //###########################  
 
-   oh_memory_dp #(.DW(MW),
+   oh_dpram #(.DW(MW),
 		  .DEPTH(4096))
    memory_dp (//read port
 	      .rd_dout       (emmu_lookup_data[MW-1:0]),

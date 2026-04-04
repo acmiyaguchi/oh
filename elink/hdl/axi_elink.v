@@ -35,11 +35,17 @@ module axi_elink(/*AUTOARG*/
    // INTERFACE
    //########################################################
    parameter AW          = 32;               // address width
-   parameter PW          = 2*AW+40;          // packet width   
+   parameter PW          = 2*AW+40;          // packet width
    parameter ID          = 12'h810;          // addr[31:20] id
    parameter S_IDW       = 12;               // ID width for S_AXI
-   parameter M_IDW       = 6;                // ID width for M_AXI   
+   parameter M_IDW       = 6;                // ID width for M_AXI
    parameter ETYPE       = 0;                // board specific
+   parameter TARGET      = "XILINX";         // synthesis target
+   // BRAM optimization parameters (defaults preserve current behavior)
+   parameter INCLUDE_MMU    = 1;             // include MMU (0=stub for BRAM savings)
+   parameter RXFIFO_DEPTH   = 32;            // RX FIFO depth
+   parameter TXFIFO_DEPTH   = 32;            // TX FIFO depth
+   parameter CFGFIFO_DEPTH  = 32;            // config FIFO depth
    parameter RETURN_ADDR = {ID,
 			    `EGROUP_RR,
 			    16'b0};          // axi return addr   
@@ -190,7 +196,12 @@ module axi_elink(/*AUTOARG*/
   
 
    elink #(.ETYPE(ETYPE),
-	   .ID(ID))
+	   .ID(ID),
+	   .TARGET(TARGET),
+	   .INCLUDE_MMU(INCLUDE_MMU),
+	   .RXFIFO_DEPTH(RXFIFO_DEPTH),
+	   .TXFIFO_DEPTH(TXFIFO_DEPTH),
+	   .CFGFIFO_DEPTH(CFGFIFO_DEPTH))
    elink(
 	       /*AUTOINST*/
 	 // Outputs

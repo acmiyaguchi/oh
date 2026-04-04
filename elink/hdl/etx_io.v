@@ -216,7 +216,9 @@ module etx_io (/*AUTOARG*/
    endgenerate
       
 //TODO: Come up with cleaner defines for this
-`define ZYNQMP
+// Note: ZYNQMP uses differential txi_rd_wait, but original Parallella (Zynq-7000)
+// uses single-ended on J15 (RIOB33_SING, not a diff pair). Use the else branch.
+// `define ZYNQMP
 `ifdef ZYNQMP
   IBUFDS
      #(.DIFF_TERM  ("TRUE"),     // Differential termination
