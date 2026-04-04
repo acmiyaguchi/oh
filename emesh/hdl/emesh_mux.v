@@ -61,8 +61,8 @@ module emesh_mux (/*AUTOARG*/
    //access signal
    assign access_out = |(access_in[N-1:0]);
 
-   //raise ready signals 
-   assign ready_out[N-1:0] = ~(access_in[N-1:0] & ~grants[N-1:0]) & {(N){ready_in}});
+   //raise ready signals
+   assign ready_out[N-1:0] = ~(access_in[N-1:0] & (~grants[N-1:0] | {(N){~ready_in}}));
 
    //parametrized mux
    always @*
