@@ -143,7 +143,7 @@ module emesh_memory
    //Single ported memory
    defparam mem.N=64;
    defparam mem.DEPTH=DEPTH;
-   oh_memory_sp mem(
+   oh_ram mem(
 		    // Inputs
 		    .clk (clk),
 		    .en	 (en),
