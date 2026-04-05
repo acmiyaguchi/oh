@@ -16,7 +16,7 @@ module oh_rsync
     );
 
    generate
-      if(TARGET == "DEFAULT")
+      if(TARGET != "ASIC")
 	begin
 	   reg [SYNCPIPE-1:0] sync_pipe;
 	   always @ (posedge clk or negedge nrst_in)

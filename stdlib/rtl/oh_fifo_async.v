@@ -132,7 +132,7 @@ module oh_fifo_async
    //# Memory Array
    //###########################
 
-   oh_dpram #(.N(N),
+   oh_dpram #(.DW(N),
 	      .DEPTH(DEPTH),
 	      .REG(REG),
 	      .TARGET(TARGET),

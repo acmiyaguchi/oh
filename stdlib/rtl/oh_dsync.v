@@ -18,7 +18,7 @@ module oh_dsync
     );
 
    generate
-      if(TARGET == "DEFAULT")	begin
+      if(TARGET != "ASIC")	begin
 	 reg [SYNCPIPE:0] sync_pipe;
 	 always @ (posedge clk or negedge nreset)
 	   if(!nreset)

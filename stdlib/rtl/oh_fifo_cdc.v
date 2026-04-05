@@ -6,27 +6,27 @@
 //#############################################################################
 
 module oh_fifo_cdc
-  #(parameter N      = 32,           // fifo width
+  #(parameter DW     = 32,           // fifo width (legacy name, was N upstream)
     parameter DEPTH  = 32,           // fifo depth
     parameter TARGET = "DEFAULT",    // synthesis/sim target
     parameter AW     = $clog2(DEPTH) // rd_count width (derived)
     )
    (
-    input 	   nreset,     // async active low reset
+    input 	    nreset,     // async active low reset
     //Write Side
-    input 	   clk_in,     // write clock
-    input 	   valid_in,   // write valid
-    input [N-1:0]  packet_in,  // write packet
-    output 	   ready_out,  // write pushback
+    input 	    clk_in,     // write clock
+    input 	    access_in,  // write valid (legacy name)
+    input [DW-1:0]  packet_in,  // write packet
+    output 	    wait_out,   // write pushback (legacy, active-high stall)
     //Read Side
-    input 	   clk_out,    // read clock
-    output reg 	   valid_out,  // read valid
-    output [N-1:0] packet_out, // read packet
-    input 	   ready_in,   // read pushback
+    input 	    clk_out,    // read clock
+    output reg 	    access_out, // read valid (legacy name)
+    output [DW-1:0] packet_out, // read packet
+    input 	    wait_in,    // read pushback (legacy, active-high stall)
     //Status
-    output 	   prog_full, // fifo is half full
-    output 	   full,      // fifo is full
-    output 	   empty      // fifo is empty
+    output 	    prog_full,  // fifo is half full
+    output 	    full,       // fifo is full
+    output 	    empty       // fifo is empty
     );
 
    // wire declarations
@@ -37,10 +37,11 @@ module oh_fifo_cdc
    wire   wr_prog_full;
    wire   nreset_out;
 
-   // FIFO control logic
-   assign wr_en    = valid_in;
-   assign rd_en    = ~empty & ready_in;
-   assign ready_out = ~(wr_almost_full | wr_full | wr_prog_full);
+   // FIFO control logic (legacy wait_* signals are active-high stall,
+   // inverse of upstream's ready_* semantics)
+   assign wr_en    = access_in;
+   assign rd_en    = ~empty & ~wait_in;
+   assign wait_out = (wr_almost_full | wr_full | wr_prog_full);
 
    //async asser, sync deassert of reset
    oh_rsync #(.TARGET(TARGET))
@@ -51,18 +52,18 @@ module oh_fifo_cdc
    //align valid signal with FIFO read delay
    always @ (posedge clk_out or negedge nreset_out)
      if(!nreset_out)
-       valid_out <= 1'b0;
-     else if(ready_in)
-       valid_out <= rd_en;
+       access_out <= 1'b0;
+     else if(~wait_in)
+       access_out <= rd_en;
 
    // parametric async fifo
    oh_fifo_async  #(.TARGET(TARGET),
 		    .DEPTH(DEPTH),
-		    .N(N))
+		    .N(DW))
    oh_fifo_async (.rd_clk		(clk_out),
-		  .rd_dout		(packet_out[N-1:0]),
+		  .rd_dout		(packet_out[DW-1:0]),
 		  .wr_clk		(clk_in),
-		  .wr_din		(packet_in[N-1:0]),
+		  .wr_din		(packet_in[DW-1:0]),
 		  .wr_count		(),
 		  .rd_count		(),
 		  .rd_empty		(empty),

@@ -6,7 +6,7 @@
 //#############################################################################
 
 module oh_dpram
-  #(parameter N       = 32,           // FIFO width
+  #(parameter DW      = 32,           // FIFO width
     parameter DEPTH   = 32,           // FIFO depth
     parameter REG     = 1,            // Register fifo output
     parameter TARGET  = "DEFAULT",    // pass through variable for hard macro
@@ -16,19 +16,19 @@ module oh_dpram
    (// Memory interface (dual port)
     input 	   wr_clk, //write clock
     input 	   wr_en, //write enable
-    input [N-1:0]  wr_wem, //per bit write enable
+    input [DW-1:0]  wr_wem, //per bit write enable
     input [AW-1:0] wr_addr,//write address
-    input [N-1:0]  wr_din, //write data
+    input [DW-1:0]  wr_din, //write data
     input 	   rd_clk, //read clock
     input 	   rd_en, //read enable
     input [AW-1:0] rd_addr,//read address
-    output [N-1:0] rd_dout,//read output data
+    output [DW-1:0] rd_dout,//read output data
     // BIST interface
     input 	   bist_en, // bist enable
     input 	   bist_we, // write enable global signal
-    input [N-1:0]  bist_wem, // write enable vector
+    input [DW-1:0]  bist_wem, // write enable vector
     input [AW-1:0] bist_addr, // address
-    input [N-1:0]  bist_din, // data input
+    input [DW-1:0]  bist_din, // data input
     // Power/repair (hard macro only)
     input 	   shutdown, // shutdown signal
     input 	   vss, // ground signal
@@ -39,35 +39,35 @@ module oh_dpram
     );
 
    generate
-      if(TARGET == "DEFAULT") begin
+      if(TARGET != "ASIC") begin
 	 //#########################################
 	 // Generic RAM for synthesis
 	 //#########################################
 	 //local variables
-	 reg [N-1:0]        ram    [0:DEPTH-1];
-	 wire [N-1:0] 	    rdata;
+	 reg [DW-1:0]        ram    [0:DEPTH-1];
+	 wire [DW-1:0] 	    rdata;
 	 integer 	    i;
 
 	 //write port
 	 always @(posedge wr_clk)
-	   for (i=0;i<N;i=i+1)
+	   for (i=0;i<DW;i=i+1)
 	     if (wr_en & wr_wem[i])
                ram[wr_addr[AW-1:0]][i] = wr_din[i];
 
 	 //read port
-	 assign rdata[N-1:0] = ram[rd_addr[AW-1:0]];
+	 assign rdata[DW-1:0] = ram[rd_addr[AW-1:0]];
 
 	 //Configurable output register
-	 reg [N-1:0] 	     rd_reg;
+	 reg [DW-1:0] 	     rd_reg;
 	 always @ (posedge rd_clk)
 	   if(rd_en)
-	     rd_reg[N-1:0] <= rdata[N-1:0];
+	     rd_reg[DW-1:0] <= rdata[DW-1:0];
 
 	 //Drive output from register or RAM directly
-	 assign rd_dout[N-1:0] = (REG==1) ? rd_reg[N-1:0] : rdata[N-1:0];
+	 assign rd_dout[DW-1:0] = (REG==1) ? rd_reg[DW-1:0] : rdata[DW-1:0];
       end // block: soft
       else begin
-	 asic_memory_dp #(.N(N),
+	 asic_memory_dp #(.N(DW),
 			  .DEPTH(DEPTH),
 			  .SHAPE(SHAPE),
 			  .REG(REG))
